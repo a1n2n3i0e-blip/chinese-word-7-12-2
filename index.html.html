@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>國語六上成語大冒險（第七～十二課）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-warm: #FDFBF7;
+      --paper-card: #FFFFFF;
+      --accent-orange: #F97316;
+      --accent-green: #15803D;
+      --accent-indigo: #4338CA;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background-color: var(--bg-warm);
+      background-image: radial-gradient(#E5DFD3 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 標楷體風格：用於十字格與生字顯示 */
+    .font-kai {
+      font-family: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "標楷體", serif;
+    }
+
+    /* 標準十字格樣式 */
+    .cross-grid {
+      position: relative;
+      background-color: #FFFDF9;
+      border: 3px solid #D97706;
+      box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.15);
+    }
+    .cross-grid::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 2px dashed rgba(217, 119, 6, 0.35);
+      pointer-events: none;
+    }
+    .cross-grid::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 2px dashed rgba(217, 119, 6, 0.35);
+      pointer-events: none;
+    }
+
+    /* 目標生字亮框 */
+    .cross-grid-target {
+      border: 3px solid #EA580C;
+      background-color: #FFF7ED;
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2);
+    }
+
+    /* 手寫畫布與外層容器：徹底防止平板捲動、長按選取與下拉重整 */
+    .handwriting-wrap {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior: none;
+    }
+    #handwriting-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    /* 動畫特效 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    @keyframes floatBoss {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-boss-float {
+      animation: floatBoss 2.6s ease-in-out infinite;
+    }
+
+    @keyframes damageFloat {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-45px) scale(1.3); opacity: 0; }
+    }
+    .animate-damage {
+      animation: damageFloat 0.9s ease-out forwards;
+    }
+
+    /* 按鈕微立體感 */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    /* 抽卡 3D 翻牌動畫與 SSR 閃耀效果 */
+    .gacha-card {
+      perspective: 1000px;
+    }
+    .gacha-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .gacha-card.is-flipped .gacha-card-inner {
+      transform: rotateY(180deg);
+    }
+    .gacha-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .gacha-front {
+      transform: rotateY(180deg);
+    }
+    @keyframes ssrGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.55), 0 0 24px rgba(251, 191, 36, 0.35); }
+      50% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.9), 0 0 36px rgba(251, 191, 36, 0.65); }
+    }
+    .ssr-glow {
+      animation: ssrGlow 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-md">
+          語
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-gray-800 tracking-tight leading-tight">
+            成語大冒險
+          </h1>
+          <p class="text-xs text-amber-700 font-medium hidden sm:block">國小國語六上（第七課～第十二課）</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 我的卡冊 -->
+        <button id="btn-album" onclick="openCardAlbum()" class="btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-sm">
+          <span>🃏</span>
+          <span class="hidden sm:inline">卡冊</span>
+          <span id="album-count" class="px-1.5 py-0.5 rounded-full bg-purple-600 text-white text-xs leading-none">0</span>
+        </button>
+        <!-- 背景音樂開關 -->
+        <button id="btn-bgm" onclick="toggleBgm()" class="btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm">
+          <span id="bgm-icon">🎵</span>
+          <span class="hidden sm:inline" id="bgm-label">音樂開</span>
+        </button>
+        <!-- 音效開關 -->
+        <button id="btn-sound" onclick="toggleSound()" class="btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-sm">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">音效開</span>
+        </button>
+        <!-- 返回主選單 -->
+        <button id="btn-home" onclick="goHome()" class="hidden btn-3d flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">
+          <span>🏠</span>
+          <span>主選單</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main id="app-container" class="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+    <!-- 動態切換各畫面 -->
+  </main>
+
+  <!-- 輕量提示吐司 (Toast) -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-msg" class="px-5 py-3 rounded-2xl bg-gray-900/90 text-white font-bold text-sm shadow-xl flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 課次與 34 個成語題庫（含不洩漏生字的測驗版白話釋義）
+    // =========================================================================
+    const LESSONS = [
+      { id: 7, short: '第七課', title: '七、大小剛好的鞋子' },
+      { id: 8, short: '第八課', title: '八、狐假虎威' },
+      { id: 9, short: '第九課', title: '九、空城計' },
+      { id: 10, short: '第十課', title: '十、耶誕節' },
+      { id: 11, short: '第十一課', title: '十一、下午茶風波' },
+      { id: 12, short: '第十二課', title: '十二、橘子' }
+    ];
+
+    const IDIOMS = [
+      // 第七課
+      { id: 1, lesson: 7, idiom: '仰人鼻息', targetChar: '仰', targetIdx: 0, targetZhuyin: 'ㄧㄤˇ',
+        meaning: '比喻依賴別人生活，看別人的臉色行事，不能自主。',
+        quizMeaning: '比喻依賴他人生活，事事看別人臉色，無法自己作主。',
+        example: '回想過去那段孤苦貧困、＿＿＿＿的日子，讓我更珍惜今日的一切。' },
+      { id: 2, lesson: 7, idiom: '弄巧成拙', targetChar: '弄', targetIdx: 0, targetZhuyin: 'ㄋㄨㄥˋ',
+        meaning: '本想賣弄才能、聰明，卻反而做了蠢事。比喻枉費心機。',
+        quizMeaning: '原本想耍聰明表現自己，結果卻把事情辦砸，枉費心機。',
+        example: '讀書沒有捷徑，投機取巧，必然＿＿＿＿。' },
+      { id: 3, lesson: 7, idiom: '恣心所欲', targetChar: '恣', targetIdx: 0, targetZhuyin: 'ㄗˋ',
+        meaning: '完全順隨自己的心意去做事。',
+        quizMeaning: '不受拘束，完全按照自己內心的想法去做事。',
+        example: '每個人都想過＿＿＿＿的生活，卻很少人能夠擺脫現實的束縛。' },
+      { id: 4, lesson: 7, idiom: '終南捷徑', targetChar: '徑', targetIdx: 3, targetZhuyin: 'ㄐㄧㄥˋ',
+        meaning: '比喻可以達到求官、求名、求利的便捷途徑。',
+        quizMeaning: '比喻能夠快速獲得名聲、地位或利益的簡便方法。',
+        example: '找到適合的代言人，是廠商拓展市場的＿＿＿＿。' },
+      { id: 5, lesson: 7, idiom: '分身乏術', targetChar: '乏', targetIdx: 2, targetZhuyin: 'ㄈㄚˊ',
+        meaning: '比喻非常繁忙，無法再兼顧他事。',
+        quizMeaning: '形容事情太多、非常忙碌，實在沒有辦法再兼顧其他事。',
+        example: '家庭與工作讓他忙得＿＿＿＿，哪裡還有餘力去進修呢？' },
+      { id: 6, lesson: 7, idiom: '比比皆是', targetChar: '皆', targetIdx: 2, targetZhuyin: 'ㄐㄧㄝ',
+        meaning: '形容到處都是。',
+        quizMeaning: '形容數量非常多，隨處都可以看得到。',
+        example: '這種樣式的產品＿＿＿＿，你不必急於購買，貨比三家不吃虧呢！' },
+
+      // 第八課
+      { id: 7, lesson: 8, idiom: '後生可畏', targetChar: '畏', targetIdx: 3, targetZhuyin: 'ㄨㄟˋ',
+        meaning: '比喻年輕人的成就超越先輩，令人敬畏。',
+        quizMeaning: '比喻年輕一輩很有潛力，未來的表現可能超越前人，令人佩服。',
+        example: '沒想到他年紀輕輕，做起事來竟然如此俐落，真是＿＿＿＿。' },
+      { id: 8, lesson: 8, idiom: '支吾其詞', targetChar: '吾', targetIdx: 1, targetZhuyin: 'ㄨˊ',
+        meaning: '形容以含混牽強的言語，搪塞應付他人。',
+        quizMeaning: '形容說話含糊不清、吞吞吐吐，刻意敷衍應付別人。',
+        example: '一問到這件事，他就＿＿＿＿，恐怕其中有什麼隱情。' },
+      { id: 9, lesson: 8, idiom: '毛遂自薦', targetChar: '遂', targetIdx: 1, targetZhuyin: 'ㄙㄨㄟˋ',
+        meaning: '比喻自告奮勇，自我推薦。',
+        quizMeaning: '比喻不等人邀請，主動站出來推薦自己去承擔任務。',
+        example: '這些志工都是＿＿＿＿，主動來參加這次的淨灘活動。' },
+      { id: 10, lesson: 8, idiom: '冷嘲熱諷', targetChar: '諷', targetIdx: 3, targetZhuyin: 'ㄈㄥˋ',
+        meaning: '形容尖酸、刻薄的嘲笑和諷刺。',
+        quizMeaning: '形容用尖酸刻薄的話語去挖苦、取笑別人。',
+        example: '隔壁的鄰居對人說話經常＿＿＿＿，因此大家都不喜歡和他交談。' },
+      { id: 11, lesson: 8, idiom: '虛有其表', targetChar: '虛', targetIdx: 0, targetZhuyin: 'ㄒㄩ',
+        meaning: '形容空有華麗的外表，卻無實際的內涵。',
+        quizMeaning: '形容只有好看的外觀，實際上卻沒有真才實學或內涵。',
+        example: '看他一表人才，舉止斯文，其實是不學無術，＿＿＿＿。' },
+      { id: 12, lesson: 8, idiom: '循循善誘', targetChar: '誘', targetIdx: 3, targetZhuyin: 'ㄧㄡˋ',
+        meaning: '善於循序漸進的誘導別人。',
+        quizMeaning: '形容很有耐心，懂得一步一步地啟發、引導別人學習。',
+        example: '在老師的＿＿＿＿之下，同學的成績有了很大的進步。' },
+
+      // 第九課
+      { id: 13, lesson: 9, idiom: '亭亭玉立', targetChar: '亭', targetIdx: 0, targetZhuyin: 'ㄊㄧㄥˊ',
+        meaning: '形容女子身材修長美麗，亦形容花木、山峰的挺拔姿勢。',
+        quizMeaning: '形容女子身姿修長優美，也可用來形容花木挺拔秀麗。',
+        example: '幾年不見，朋友的幾個女兒都已長大成人，個個＿＿＿＿，貼心懂事。' },
+      { id: 14, lesson: 9, idiom: '樂不可支', targetChar: '支', targetIdx: 3, targetZhuyin: 'ㄓ',
+        meaning: '形容快樂到了極點。',
+        quizMeaning: '形容心情開心、高興到了極點，幾乎控制不住。',
+        example: '一到了遊樂區，同學們像脫韁之馬，玩得＿＿＿＿。' },
+      { id: 15, lesson: 9, idiom: '旗鼓相當', targetChar: '旗', targetIdx: 0, targetZhuyin: 'ㄑㄧˊ',
+        meaning: '比喻雙方實力勢均力敵，不相上下。',
+        quizMeaning: '比喻比賽或對決的雙方實力接近、不相上下。',
+        example: '這兩隊實力＿＿＿＿，這場球賽精采可期。' },
+      { id: 16, lesson: 9, idiom: '旗開得勝', targetChar: '旗', targetIdx: 0, targetZhuyin: 'ㄑㄧˊ',
+        meaning: '形容一開戰就取得勝利，比喻事情一開始就獲得成功。',
+        quizMeaning: '比喻行動或比賽才剛開始，就順利拿下好成績。',
+        example: '我隊在這次的運動會第一次出場就＿＿＿＿，因此士氣大增，最後果然獲得冠軍。' },
+      { id: 17, lesson: 9, idiom: '隱姓埋名', targetChar: '姓', targetIdx: 1, targetZhuyin: 'ㄒㄧㄥˋ',
+        meaning: '隱瞞姓名，不讓別人知道真實的身分。',
+        quizMeaning: '刻意藏起真實身分，不讓外界知道自己是誰。',
+        example: '退休後，他＿＿＿＿，住在山林裡過著閒雲野鶴的生活。' },
+      { id: 18, lesson: 9, idiom: '反求諸己', targetChar: '諸', targetIdx: 2, targetZhuyin: 'ㄓㄨ',
+        meaning: '反過來自我省察，從自己本身找出原因。',
+        quizMeaning: '遇到問題時不怪罪別人，而是先檢討、反省自身原因。',
+        example: '他時時不忘＿＿＿＿，難怪做人處事絕少有所缺失。' },
+
+      // 第十課
+      { id: 19, lesson: 10, idiom: '感激涕零', targetChar: '零', targetIdx: 3, targetZhuyin: 'ㄌㄧㄥˊ',
+        meaning: '感激落淚，形容非常感謝。',
+        quizMeaning: '形容內心非常謝謝對方，感動到流下眼淚。',
+        example: '社會大眾的溫情及幫助，使他＿＿＿＿。' },
+      { id: 20, lesson: 10, idiom: '兵不厭詐', targetChar: '厭', targetIdx: 2, targetZhuyin: 'ㄧㄢˋ',
+        meaning: '比喻做事為了達到目的，不排斥使用詭詐的手段。',
+        quizMeaning: '比喻為了贏得勝利或達成目標，不排斥運用欺騙的計謀。',
+        example: '俗話說＿＿＿＿，我們可得提防對方另有陰謀。' },
+      { id: 21, lesson: 10, idiom: '孜孜不倦', targetChar: '倦', targetIdx: 3, targetZhuyin: 'ㄐㄩㄢˋ',
+        meaning: '指勤勉而不知疲倦。',
+        quizMeaning: '形容工作或學習非常勤奮努力，一點也不覺得累。',
+        example: '學習任何知識都要有持之以恆、＿＿＿＿的精神。' },
+      { id: 22, lesson: 10, idiom: '大公無私', targetChar: '私', targetIdx: 3, targetZhuyin: 'ㄙ',
+        meaning: '秉公處理，毫無偏私。',
+        quizMeaning: '形容處事非常正直公平，完全不偏袒任何人或圖利自己。',
+        example: '這樣的判決＿＿＿＿，可令大家都信服。' },
+      { id: 23, lesson: 10, idiom: '趁火打劫', targetChar: '趁', targetIdx: 0, targetZhuyin: 'ㄔㄣˋ',
+        meaning: '比喻乘人之危，從中取利。',
+        quizMeaning: '比喻在別人遭遇困難或危機時，故意落井下石、牟取利益。',
+        example: '人家有難時還＿＿＿＿的人，真是可恥。' },
+      { id: 24, lesson: 10, idiom: '言不由衷', targetChar: '衷', targetIdx: 3, targetZhuyin: 'ㄓㄨㄥ',
+        meaning: '所說的話不是發自於內心，形容言詞與心意相違背。',
+        quizMeaning: '形容嘴裡講出來的話不是真心話，跟心裡的想法相反。',
+        example: '他的話＿＿＿＿，聽起來真不舒服。' },
+
+      // 第十一課
+      { id: 25, lesson: 11, idiom: '焦頭爛額', targetChar: '額', targetIdx: 3, targetZhuyin: 'ㄜˊ',
+        meaning: '形容做事十分困苦又勞累的樣子。',
+        quizMeaning: '形容遇到棘手難題，忙得非常狼狽、困苦又疲累。',
+        example: '為了兼顧功課和社團活動，現在的我已是＿＿＿＿，分身乏術了。' },
+      { id: 26, lesson: 11, idiom: '脣亡齒寒', targetChar: '脣', targetIdx: 0, targetZhuyin: 'ㄔㄨㄣˊ',
+        meaning: '比喻關係密切，利害相關。',
+        quizMeaning: '比喻彼此的關係非常密切，一方受損，另一方也會受到牽連。',
+        example: '如果大家不為公司多盡點力，到時＿＿＿＿，對誰都沒有好處。' },
+      { id: 27, lesson: 11, idiom: '疲於奔命', targetChar: '奔', targetIdx: 2, targetZhuyin: 'ㄅㄣ',
+        meaning: '形容事情繁多，奔波勞累，精疲力盡。',
+        quizMeaning: '形容任務接連不斷，四處忙著趕場處理，累得筋疲力盡。',
+        example: '清明掃墓時，務必將火熄滅，以免消防隊為了撲滅火災而＿＿＿＿。' },
+      { id: 28, lesson: 11, idiom: '搖尾乞憐', targetChar: '乞', targetIdx: 2, targetZhuyin: 'ㄑㄧˇ',
+        meaning: '形容人有所請求，卑躬屈膝向人討好。',
+        quizMeaning: '形容為了求得別人的幫助或同情，姿態卑微地巴結討好。',
+        example: '即使在最困難的時候，他也不會向對手＿＿＿＿，博取同情。' },
+      { id: 29, lesson: 11, idiom: '掩耳盜鈴', targetChar: '鈴', targetIdx: 3, targetZhuyin: 'ㄌㄧㄥˊ',
+        meaning: '比喻妄想瞞騙他人，結果卻只是欺騙自己而已。',
+        quizMeaning: '比喻把明顯的事實藏起來想瞞過大家，其實只是自欺欺人。',
+        example: '犯錯並不可恥，最重要的是誠實面對，如果只想著＿＿＿＿，就失去了進步的機會。' },
+
+      // 第十二課
+      { id: 30, lesson: 12, idiom: '一廂情願', targetChar: '廂', targetIdx: 1, targetZhuyin: 'ㄒㄧㄤ',
+        meaning: '完全出自單方面的主觀意願，不管對方意願如何。',
+        quizMeaning: '形容只憑自己單方面的想法去期待，完全沒考慮對方願不願意。',
+        example: '這只是他＿＿＿＿的想法，我完全沒有這個意思。' },
+      { id: 31, lesson: 12, idiom: '狼狽為奸', targetChar: '狽', targetIdx: 1, targetZhuyin: 'ㄅㄟˋ',
+        meaning: '比喻互相勾結做壞事。',
+        quizMeaning: '比喻兩個壞人互相勾結、聯手去幹違法或不道德的壞事。',
+        example: '這兩個人＿＿＿＿，不知做了多少違法的事情。' },
+      { id: 32, lesson: 12, idiom: '寅吃卯糧', targetChar: '卯', targetIdx: 2, targetZhuyin: 'ㄇㄠˇ',
+        meaning: '比喻收入不夠支出，預支以後的用項。',
+        quizMeaning: '比喻賺的錢不夠花，只好提前花用未來的收入或儲蓄。',
+        example: '習慣於奢侈浪費的人，容易陷入＿＿＿＿的窘境中。' },
+      { id: 33, lesson: 12, idiom: '如雷貫耳', targetChar: '貫', targetIdx: 2, targetZhuyin: 'ㄍㄨㄢˋ',
+        meaning: '比喻人名氣很大，眾所共聞。',
+        quizMeaning: '比喻一個人的名聲非常響亮，大家都聽過他的大名。',
+        example: '自從他得到奧運金牌後，在體育界已是＿＿＿＿的人物。' },
+      { id: 34, lesson: 12, idiom: '陽奉陰違', targetChar: '陰', targetIdx: 2, targetZhuyin: 'ㄧㄣ',
+        meaning: '指表面上裝著遵守奉行，暗地裡卻違反不照辦。',
+        quizMeaning: '指當面假裝答應照辦，背地裡卻偷偷反抗、不肯遵守。',
+        example: '對於主管交代的任務必須切實執行，不可＿＿＿＿。' }
+    ];
+
+    // 獎卡內部上限（不在介面顯示）
+    const RARITY_LIMITS = { SSR: 3, SR: 5, R: 8 };
+
+    // 獎卡造型池
+    const CARD_POOL = [
+      { id: 'ssr-dragon', rarity: 'SSR', label: '大獎卡', name: '金龍狀元賞', icon: '🐉', bg: 'from-amber-100 via-yellow-50 to-orange-100', border: 'border-amber-400', badge: 'bg-amber-500 text-white' },
+      { id: 'ssr-crown',  rarity: 'SSR', label: '大獎卡', name: '成語王者冠', icon: '👑', bg: 'from-yellow-100 via-amber-50 to-rose-100', border: 'border-amber-500', badge: 'bg-amber-600 text-white' },
+      { id: 'ssr-phoenix',rarity: 'SSR', label: '大獎卡', name: '彩鳳傳說卷', icon: '🦅', bg: 'from-orange-100 via-amber-50 to-yellow-100', border: 'border-orange-400', badge: 'bg-orange-500 text-white' },
+
+      { id: 'sr-owl',     rarity: 'SR',  label: '中獎卡', name: '智慧貓頭鷹', icon: '🦉', bg: 'from-purple-100 via-fuchsia-50 to-indigo-100', border: 'border-purple-400', badge: 'bg-purple-600 text-white' },
+      { id: 'sr-fox',     rarity: 'SR',  label: '中獎卡', name: '機靈小赤狐', icon: '🦊', bg: 'from-fuchsia-100 via-purple-50 to-pink-100', border: 'border-fuchsia-400', badge: 'bg-fuchsia-600 text-white' },
+      { id: 'sr-scroll',  rarity: 'SR',  label: '中獎卡', name: '博學竹簡書', icon: '📜', bg: 'from-indigo-100 via-violet-50 to-purple-100', border: 'border-indigo-400', badge: 'bg-indigo-600 text-white' },
+
+      { id: 'r-shiba',    rarity: 'R',   label: '小獎卡', name: '元氣小柴犬', icon: '🐶', bg: 'from-sky-100 via-blue-50 to-cyan-100', border: 'border-sky-400', badge: 'bg-sky-600 text-white' },
+      { id: 'r-cat',      rarity: 'R',   label: '小獎卡', name: '書香小橘貓', icon: '🐱', bg: 'from-cyan-100 via-sky-50 to-teal-100', border: 'border-cyan-400', badge: 'bg-cyan-600 text-white' },
+      { id: 'r-panda',    rarity: 'R',   label: '小獎卡', name: '勤學小熊貓', icon: '🐼', bg: 'from-emerald-100 via-teal-50 to-sky-100', border: 'border-emerald-400', badge: 'bg-emerald-600 text-white' }
+    ];
+
+    // =========================================================================
+    // 2. 全域狀態、加密級亂數工具與 Web Audio 音效引擎
+    // =========================================================================
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    const state = {
+      currentView: 'home',
+      selectedLessons: [7],
+      soundOn: true,
+      bgmOn: true,
+      lessonStars: safeLoadJSON('idiom_adv_lesson_stars', {}), // { [lessonId]: { 1: 3, 2: 3, 3: 3, 4: 3 } }
+      drawnLessons: safeLoadJSON('idiom_adv_drawn_lessons', {}),
+      collectedCards: safeLoadJSON('idiom_adv_cards', []),
+      bossTimer: null,
+      transitionTimer: null,
+      stage2Mode: 'handwrite', // 'handwrite' | 'keyboard'
+      penWidth: 16
+    };
+
+    // 加密級無偏差隨機整數（回傳 0 ~ max - 1）
+    function secureRandomInt(max) {
+      if (max <= 1) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const range = 0x100000000;
+        const limit = range - (range % max);
+        const buf = new Uint32Array(1);
+        let r;
+        do {
+          window.crypto.getRandomValues(buf);
+          r = buf[0];
+        } while (r >= limit);
+        return r % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    // 加密級 Fisher-Yates 洗牌（不修改原陣列）
+    function secureShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = secureRandomInt(i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Web Audio API 輕量音效與動態背景音樂引擎（免外部音檔、平板即點即播）
+    const SoundFX = (() => {
+      let ctx = null;
+      let bgmTimer = null;
+      let bgmMode = null; // 'quiz' | 'boss'
+      let bgmStep = 0;
+
+      function getCtx(forBgm = false) {
+        if (forBgm ? !state.bgmOn : !state.soundOn) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', startOffset = 0, gainVal = 0.14, forBgm = false) {
+        const c = getCtx(forBgm);
+        if (!c || !freq) return;
+        const now = c.currentTime + startOffset;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      // 輕快答題冒險旋律（C 大調五聲音階感）
+      const QUIZ_MELODY = [523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 659.25, 523.25, 0, 783.99, 880, 783.99, 659.25, 587.33, 0];
+      const QUIZ_BASS   = [261.63, 0, 196.00, 0, 220.00, 0, 196.00, 0, 261.63, 0, 196.00, 0, 174.61, 0, 196.00, 0];
+
+      // 魔王關緊張戰鬥旋律（A 小調快節奏電玩感）
+      const BOSS_MELODY = [440, 523.25, 659.25, 523.25, 440, 0, 392, 440, 523.25, 659.25, 783.99, 659.25, 622.25, 587.33, 523.25, 493.88];
+      const BOSS_BASS   = [110, 110, 164.81, 110, 130.81, 130.81, 146.83, 146.83, 110, 110, 164.81, 110, 146.83, 130.81, 123.47, 110];
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function startBgm(mode = 'quiz') {
+        bgmMode = mode;
+        stopBgm();
+        if (!state.bgmOn) return;
+
+        bgmStep = 0;
+        const stepMs = mode === 'boss' ? 165 : 230;
+        const melody = mode === 'boss' ? BOSS_MELODY : QUIZ_MELODY;
+        const bass = mode === 'boss' ? BOSS_BASS : QUIZ_BASS;
+
+        const tickStep = () => {
+          if (!state.bgmOn) {
+            stopBgm();
+            return;
+          }
+          const idx = bgmStep % melody.length;
+          const mFreq = melody[idx];
+          const bFreq = bass[idx];
+
+          if (mode === 'boss') {
+            if (mFreq) playTone(mFreq, 0.13, 'square', 0, 0.035, true);
+            if (bFreq) playTone(bFreq, 0.14, 'sawtooth', 0, 0.04, true);
+          } else {
+            if (mFreq) playTone(mFreq, 0.17, 'triangle', 0, 0.045, true);
+            if (bFreq) playTone(bFreq, 0.19, 'sine', 0, 0.04, true);
+          }
+          bgmStep++;
+        };
+
+        tickStep();
+        bgmTimer = setInterval(tickStep, stepMs);
+      }
+
+      return {
+        startBgm,
+        stopBgm,
+        resumeBgmIfNeeded: () => {
+          if (state.bgmOn && bgmMode && ['stage1', 'stage2', 'stage3', 'stage4'].includes(state.currentView)) {
+            startBgm(bgmMode);
+          }
+        },
+        click: () => playTone(520, 0.06, 'triangle', 0, 0.08),
+        stageStart: () => {
+          playTone(392.0, 0.09, 'triangle', 0, 0.12);
+          playTone(523.25, 0.09, 'triangle', 0.08, 0.13);
+          playTone(659.25, 0.15, 'triangle', 0.16, 0.14);
+        },
+        correct: () => {
+          playTone(523.25, 0.11, 'triangle', 0, 0.14);
+          playTone(659.25, 0.13, 'triangle', 0.08, 0.14);
+          playTone(783.99, 0.16, 'triangle', 0.16, 0.12);
+        },
+        wrong: () => {
+          playTone(230, 0.14, 'sawtooth', 0, 0.1);
+          playTone(170, 0.24, 'sawtooth', 0.11, 0.11);
+        },
+        tick: (urgent = false) => {
+          if (urgent) {
+            playTone(987.77, 0.07, 'square', 0, 0.09);
+            playTone(1318.5, 0.06, 'square', 0.06, 0.07);
+          } else {
+            playTone(740, 0.05, 'triangle', 0, 0.05);
+          }
+        },
+        bossAttack: (isCrit = false) => {
+          if (isCrit) {
+            playTone(587.33, 0.09, 'square', 0, 0.12);
+            playTone(880, 0.1, 'square', 0.07, 0.13);
+            playTone(1174.66, 0.18, 'triangle', 0.14, 0.15);
+            playTone(1567.98, 0.2, 'triangle', 0.22, 0.12);
+          } else {
+            playTone(440, 0.08, 'sawtooth', 0, 0.1);
+            playTone(659.25, 0.14, 'triangle', 0.06, 0.14);
+          }
+        },
+        crit: () => {
+          playTone(587.33, 0.1, 'square', 0, 0.12);
+          playTone(880, 0.12, 'square', 0.08, 0.12);
+          playTone(1174.66, 0.2, 'triangle', 0.16, 0.15);
+        },
+        defeat: () => {
+          [392, 349.23, 311.13, 261.63].forEach((f, idx) => {
+            playTone(f, 0.24, 'sawtooth', idx * 0.15, 0.09);
+          });
+        },
+        gachaFlip: () => {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+            playTone(f, 0.12, 'sine', idx * 0.05, 0.11);
+          });
+        },
+        victory: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            playTone(f, 0.22, 'triangle', idx * 0.11, 0.15);
+          });
+        }
+      };
+    })();
+
+    function toggleBgm() {
+      state.bgmOn = !state.bgmOn;
+      document.getElementById('bgm-icon').textContent = state.bgmOn ? '🎵' : '🔇';
+      document.getElementById('bgm-label').textContent = state.bgmOn ? '音樂開' : '音樂關';
+      if (state.bgmOn) {
+        SoundFX.click();
+        SoundFX.resumeBgmIfNeeded();
+      } else {
+        SoundFX.stopBgm();
+      }
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = state.soundOn ? '音效開' : '音效關';
+      if (state.soundOn) SoundFX.click();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const box = document.getElementById('toast-msg');
+      box.textContent = msg;
+      container.classList.remove('opacity-0', 'translate-y-4');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+
+    function updateAlbumBadge() {
+      const badge = document.getElementById('album-count');
+      if (!badge) return;
+      const totalQty = state.collectedCards.reduce((sum, e) => sum + (Number(e.qty) || 1), 0);
+      badge.textContent = totalQty;
+    }
+
+    function getLessonStageStars(lessonId, stageNum) {
+      return (state.lessonStars[lessonId] && state.lessonStars[lessonId][stageNum]) || 0;
+    }
+
+    function isLessonAllThreeStars(lessonId) {
+      return [1, 2, 3, 4].every(s => getLessonStageStars(lessonId, s) === 3);
+    }
+
+    function recordStageStars(stageNum, stars) {
+      // 針對本次勾選的課次記錄最高星數
+      state.selectedLessons.forEach(lessonId => {
+        if (!state.lessonStars[lessonId]) state.lessonStars[lessonId] = {};
+        const prev = state.lessonStars[lessonId][stageNum] || 0;
+        if (stars > prev) {
+          state.lessonStars[lessonId][stageNum] = stars;
+        }
+      });
+      try {
+        localStorage.setItem('idiom_adv_lesson_stars', JSON.stringify(state.lessonStars));
+      } catch (_) {}
+    }
+
+    function getActiveIdioms() {
+      return IDIOMS.filter(item => state.selectedLessons.includes(item.lesson));
+    }
+
+    function clearTimers() {
+      if (state.bossTimer) {
+        clearInterval(state.bossTimer);
+        state.bossTimer = null;
+      }
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+    }
+
+    function goHome() {
+      clearTimers();
+      SoundFX.stopBgm();
+      state.currentView = 'home';
+      document.getElementById('btn-home').classList.add('hidden');
+      renderHome();
+    }
+
+    // =========================================================================
+    // 3. 主選單畫面（課次選擇、每課滿星進度與抽卡入口、四大關卡）
+    // =========================================================================
+    function toggleLesson(lessonId) {
+      SoundFX.click();
+      const idx = state.selectedLessons.indexOf(lessonId);
+      if (idx >= 0) {
+        if (state.selectedLessons.length === 1) {
+          showToast('至少要保留一課才能闖關喔！');
+          return;
+        }
+        state.selectedLessons.splice(idx, 1);
+      } else {
+        state.selectedLessons.push(lessonId);
+        state.selectedLessons.sort((a, b) => a - b);
+      }
+      renderHome();
+    }
+
+    function selectOnlyLesson(lessonId) {
+      SoundFX.click();
+      state.selectedLessons = [lessonId];
+      renderHome();
+    }
+
+    function toggleAllLessons() {
+      SoundFX.click();
+      if (state.selectedLessons.length === LESSONS.length) {
+        state.selectedLessons = [7];
+      } else {
+        state.selectedLessons = LESSONS.map(l => l.id);
+      }
+      renderHome();
+    }
+
+    function renderHome() {
+      const activeIdioms = getActiveIdioms();
+      const allSelected = state.selectedLessons.length === LESSONS.length;
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="space-y-6 animate-pop">
+          <!-- 課次選擇與滿星進度區 -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-amber-200/90">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-xl font-black text-gray-800 flex items-center gap-2">
+                  <span>📚</span> 選擇複習課次
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                  每關<strong>全對</strong>可得 ⭐⭐⭐；單一課次四關皆滿三星即可解鎖「滿星抽卡」！
+                </p>
+              </div>
+              <button onclick="toggleAllLessons()" class="btn-3d px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border ${allSelected ? 'bg-orange-500 text-white border-orange-500' : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'}">
+                ${allSelected ? '✓ 已全選（共 34 題）' : '⚡ 全選 7～12 課'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${LESSONS.map(l => {
+                const isSelected = state.selectedLessons.includes(l.id);
+                const count = IDIOMS.filter(x => x.lesson === l.id).length;
+                const all3 = isLessonAllThreeStars(l.id);
+                const drawn = Boolean(state.drawnLessons[l.id]);
+                const stageBadges = [1, 2, 3, 4].map(s => {
+                  const st = getLessonStageStars(l.id, s);
+                  const ok = st === 3;
+                  return `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${ok ? 'bg-amber-400 text-amber-950' : st > 0 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-400'}">關${s}${ok ? '★' : ''}</span>`;
+                }).join('');
+
+                return `
+                  <div onclick="toggleLesson(${l.id})" class="cursor-pointer rounded-2xl p-3.5 border-2 transition-all ${isSelected ? 'border-orange-500 bg-orange-50/60 shadow-sm' : 'border-gray-200 bg-white hover:border-amber-300'}">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-black ${isSelected ? 'bg-orange-500 text-white' : 'bg-gray-200 text-gray-500'}">${isSelected ? '✓' : ''}</span>
+                        <span class="font-black text-gray-800 truncate">${l.title}</span>
+                      </div>
+                      <span class="text-xs font-bold text-gray-500 shrink-0">${count} 個</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1">${stageBadges}</div>
+                      ${all3 ? (drawn ? `
+                        <button onclick="event.stopPropagation(); openCardAlbum()" class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 text-xs font-black hover:bg-purple-200">
+                          🃏 已抽卡
+                        </button>
+                      ` : `
+                        <button onclick="event.stopPropagation(); openGacha(${l.id})" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black shadow animate-pulse">
+                          🎁 滿星抽卡
+                        </button>
+                      `) : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-amber-100 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span class="text-gray-600 font-medium">
+                目前範圍：<strong class="text-orange-600">${state.selectedLessons.map(id => `第${id}課`).join('、')}</strong>（共 <strong>${activeIdioms.length}</strong> 個成語）
+              </span>
+              <span class="text-xs text-amber-700 font-bold">💡 建議單選一課衝刺四關滿星，解鎖該課抽卡！</span>
+            </div>
+          </section>
+
+          <!-- 四大闖關入口 -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="startStage1()" class="btn-3d text-left bg-white hover:bg-emerald-50/40 rounded-3xl p-5 shadow-md border-2 border-emerald-200 hover:border-emerald-400 transition-all group">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black shrink-0 group-hover:scale-105 transition-transform">
+                  📖
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">第一關</span>
+              </div>
+              <h3 class="text-xl font-black text-gray-800 mt-3">成語意思選擇題</h3>
+              <p class="text-sm text-gray-600 mt-1">看成語選出正確的白話意思，答錯會自動再練一次，全對即獲三顆星！</p>
+            </button>
+
+            <button onclick="startStage2()" class="btn-3d text-left bg-white hover:bg-amber-50/50 rounded-3xl p-5 shadow-md border-2 border-amber-200 hover:border-amber-400 transition-all group">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-black shrink-0 group-hover:scale-105 transition-transform">
+                  ✍️
+                </div>
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">第二關</span>
+              </div>
+              <h3 class="text-xl font-black text-gray-800 mt-3">成語生字填空（十字格）</h3>
+              <p class="text-sm text-gray-600 mt-1">標準標楷體十字格，支援平板手寫畫布與鍵盤輸入雙模式，即時批改！</p>
+            </button>
+
+            <button onclick="startStage3()" class="btn-3d text-left bg-white hover:bg-sky-50/50 rounded-3xl p-5 shadow-md border-2 border-sky-200 hover:border-sky-400 transition-all group">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl font-black shrink-0 group-hover:scale-105 transition-transform">
+                  💬
+                </div>
+                <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black">第三關</span>
+              </div>
+              <h3 class="text-xl font-black text-gray-800 mt-3">情境實戰題</h3>
+              <p class="text-sm text-gray-600 mt-1">閱讀生活化例句選出最適合的成語，答錯時會顯示解釋線索提示！</p>
+            </button>
+
+            <button onclick="startStage4()" class="btn-3d text-left bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white rounded-3xl p-5 shadow-lg border-2 border-indigo-400 transition-all group">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center text-2xl font-black shrink-0 group-hover:scale-105 transition-transform">
+                  👾
+                </div>
+                <span class="px-3 py-1 rounded-full bg-amber-400 text-amber-950 text-xs font-black">第四關・魔王關</span>
+              </div>
+              <h3 class="text-xl font-black mt-3">成語大魔王限時挑戰</h3>
+              <p class="text-sm text-indigo-100 mt-1">綜合題型限時 20 秒作答，連擊觸發雙倍暴擊，全對通關頒發證書！</p>
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. 第一關：成語意思選擇題
+    // =========================================================================
+    let s1 = { queue: [], totalInitial: 0, completed: 0, wrongCount: 0, wrongIds: new Set(), locked: false, currentOptions: [] };
+
+    function startStage1() {
+      clearTimers();
+      const pool = secureShuffle(getActiveIdioms());
+      s1 = {
+        queue: [...pool],
+        totalInitial: pool.length,
+        completed: 0,
+        wrongCount: 0,
+        wrongIds: new Set(),
+        locked: false,
+        currentOptions: []
+      };
+      state.currentView = 'stage1';
+      document.getElementById('btn-home').classList.remove('hidden');
+      SoundFX.stageStart();
+      SoundFX.startBgm('quiz');
+      renderStage1();
+    }
+
+    function renderStage1() {
+      if (s1.queue.length === 0) {
+        const stars = s1.wrongCount === 0 ? 3 : (s1.wrongCount <= 2 ? 2 : 1);
+        recordStageStars(1, stars);
+        renderStageComplete(1, '第一關：成語意思選擇題', stars, s1.wrongCount, Array.from(s1.wrongIds));
+        return;
+      }
+
+      s1.locked = false;
+      const item = s1.queue[0];
+      const distractors = secureShuffle(IDIOMS.filter(x => x.id !== item.id)).slice(0, 3);
+      s1.currentOptions = secureShuffle([item, ...distractors]);
+
+      const pct = Math.min(100, Math.round((s1.completed / s1.totalInitial) * 100));
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+          <!-- 進度列 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 flex items-center justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1.5">
+                <span>📖 第一關：成語意思選擇題</span>
+                <span>剩餘 ${s1.queue.length} 題（失誤 ${s1.wrongCount} 次）</span>
+              </div>
+              <div class="w-full h-3 bg-emerald-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 題目卡片 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-emerald-200 text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black mb-3">
+              第 ${item.lesson} 課成語
+            </span>
+            <div class="font-kai text-4xl sm:text-5xl font-black text-gray-900 tracking-[0.2em] my-2">
+              ${item.idiom}
+            </div>
+            <p class="text-sm text-gray-500 font-medium mt-2">請選出這個成語最正確的意思：</p>
+          </div>
+
+          <!-- 4 個選項 -->
+          <div id="s1-options" class="grid grid-cols-1 gap-3">
+            ${s1.currentOptions.map((opt, idx) => `
+              <button id="s1-opt-${idx}" onclick="answerStage1(${idx})" class="btn-3d w-full text-left bg-white hover:bg-emerald-50 border-2 border-gray-200 hover:border-emerald-400 rounded-2xl p-4 sm:p-5 shadow-sm transition-all flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-black flex items-center justify-center shrink-0">${['A', 'B', 'C', 'D'][idx]}</span>
+                <span class="text-base sm:text-lg font-bold text-gray-800 leading-relaxed">${opt.quizMeaning}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="s1-feedback" class="hidden rounded-2xl p-4 font-bold text-center"></div>
+        </div>
+      `;
+    }
+
+    function answerStage1(optIdx) {
+      if (s1.locked) return;
+      s1.locked = true;
+      const item = s1.queue[0];
+      const chosen = s1.currentOptions[optIdx];
+      const isCorrect = chosen.id === item.id;
+      const fb = document.getElementById('s1-feedback');
+
+      const btn = document.getElementById(`s1-opt-${optIdx}`);
+      if (isCorrect) {
+        SoundFX.correct();
+        btn.classList.remove('border-gray-200', 'bg-white');
+        btn.classList.add('border-emerald-500', 'bg-emerald-100');
+        fb.className = 'rounded-2xl p-4 font-black text-center bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop';
+        fb.textContent = '🎉 答對了！太棒了！';
+        s1.queue.shift();
+        s1.completed++;
+        state.transitionTimer = setTimeout(renderStage1, 750);
+      } else {
+        SoundFX.wrong();
+        s1.wrongCount++;
+        s1.wrongIds.add(item.id);
+        btn.classList.remove('border-gray-200', 'bg-white');
+        btn.classList.add('border-rose-500', 'bg-rose-100', 'animate-shake');
+
+        const correctIdx = s1.currentOptions.findIndex(o => o.id === item.id);
+        const correctBtn = document.getElementById(`s1-opt-${correctIdx}`);
+        if (correctBtn) {
+          correctBtn.classList.remove('border-gray-200', 'bg-white');
+          correctBtn.classList.add('border-emerald-500', 'bg-emerald-50');
+        }
+
+        fb.className = 'rounded-2xl p-4 font-bold text-center bg-rose-50 text-rose-800 border border-rose-300 animate-pop';
+        fb.innerHTML = `❌ 哎呀答錯囉！正確意思已用綠框標示，這題稍後會再練習一次。<div class="mt-2"><button onclick="nextStage1AfterWrong()" class="btn-3d px-5 py-2 rounded-xl bg-rose-600 text-white font-black text-sm">我知道了，下一題 →</button></div>`;
+        // 移到隊尾再測一次
+        s1.queue.push(s1.queue.shift());
+      }
+    }
+
+    function nextStage1AfterWrong() {
+      SoundFX.click();
+      renderStage1();
+    }
+
+    // =========================================================================
+    // 5. 第二關：成語生字填空（十字格手寫畫布 ＋ 鍵盤雙模式）
+    // =========================================================================
+    let s2 = {
+      list: [], idx: 0, wrongCount: 0, wrongIds: new Set(),
+      strokes: [], currentStroke: null, drawing: false, activePointerId: null,
+      hasAnsweredCurrent: false, isGrading: false, locked: false
+    };
+
+    function startStage2() {
+      clearTimers();
+      s2 = {
+        list: secureShuffle(getActiveIdioms()),
+        idx: 0,
+        wrongCount: 0,
+        wrongIds: new Set(),
+        strokes: [],
+        currentStroke: null,
+        drawing: false,
+        activePointerId: null,
+        hasAnsweredCurrent: false,
+        isGrading: false,
+        locked: false
+      };
+      state.currentView = 'stage2';
+      document.getElementById('btn-home').classList.remove('hidden');
+      SoundFX.stageStart();
+      SoundFX.startBgm('quiz');
+      renderStage2();
+    }
+
+    function switchStage2Mode(mode) {
+      SoundFX.click();
+      state.stage2Mode = mode;
+      renderStage2();
+    }
+
+    function setPenWidth(w) {
+      SoundFX.click();
+      state.penWidth = w;
+      document.querySelectorAll('[data-pen-btn]').forEach(b => {
+        const active = Number(b.dataset.penBtn) === w;
+        b.className = `px-2.5 py-1 rounded-lg text-xs font-black border ${active ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-600 border-gray-300'}`;
+      });
+    }
+
+    function renderStage2() {
+      if (s2.idx >= s2.list.length) {
+        const stars = s2.wrongCount === 0 ? 3 : (s2.wrongCount <= 2 ? 2 : 1);
+        recordStageStars(2, stars);
+        renderStageComplete(2, '第二關：成語生字填空', stars, s2.wrongCount, Array.from(s2.wrongIds));
+        return;
+      }
+
+      const item = s2.list[s2.idx];
+      s2.strokes = [];
+      s2.currentStroke = null;
+      s2.drawing = false;
+      s2.hasAnsweredCurrent = false;
+      s2.isGrading = false;
+      s2.locked = false;
+      const pct = Math.round((s2.idx / s2.list.length) * 100);
+
+      const chars = Array.from(item.idiom);
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+          <!-- 頂部進度與模式切換 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex-1 min-w-[200px]">
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1.5">
+                <span>✍️ 第二關：成語生字填空</span>
+                <span>第 ${s2.idx + 1} / ${s2.list.length} 題（失誤 ${s2.wrongCount} 次）</span>
+              </div>
+              <div class="w-full h-3 bg-amber-100 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 bg-amber-50 p-1 rounded-xl border border-amber-200">
+              <button onclick="switchStage2Mode('handwrite')" class="px-3 py-1.5 rounded-lg text-xs font-black transition-all ${state.stage2Mode === 'handwrite' ? 'bg-amber-500 text-white shadow' : 'text-amber-800 hover:bg-amber-100'}">✏️ 手寫板</button>
+              <button onclick="switchStage2Mode('keyboard')" class="px-3 py-1.5 rounded-lg text-xs font-black transition-all ${state.stage2Mode === 'keyboard' ? 'bg-amber-500 text-white shadow' : 'text-amber-800 hover:bg-amber-100'}">⌨️ 鍵盤輸入</button>
+            </div>
+          </div>
+
+          <!-- 十字格題目區 -->
+          <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-amber-200 text-center">
+            <div class="flex items-center justify-center gap-2 sm:gap-3.5 my-2">
+              ${chars.map((ch, i) => {
+                const isTarget = i === item.targetIdx;
+                if (isTarget) {
+                  return `
+                    <div class="flex flex-col items-center">
+                      <div id="target-preview-box" class="cross-grid cross-grid-target w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center overflow-hidden relative">
+                        <img id="target-preview-img" class="hidden w-full h-full object-contain relative z-10" alt="手寫預覽" />
+                        <span id="target-preview-text" class="font-kai text-3xl sm:text-4xl font-bold text-orange-400 relative z-10">？</span>
+                      </div>
+                      <span class="mt-1.5 px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 text-xs font-black">${item.targetZhuyin}</span>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="flex flex-col items-center">
+                    <div class="cross-grid w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center">
+                      <span class="font-kai text-4xl sm:text-5xl font-bold text-gray-800 relative z-10">${ch}</span>
+                    </div>
+                    <span class="mt-1.5 text-xs text-transparent select-none">.</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <p class="mt-3 text-sm sm:text-base text-gray-600 font-medium bg-amber-50/70 rounded-xl px-4 py-2 inline-block border border-amber-100">
+              💡 意思：${item.quizMeaning}
+            </p>
+          </div>
+
+          <!-- 作答區（手寫模式 or 鍵盤模式） -->
+          ${state.stage2Mode === 'handwrite' ? `
+            <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-amber-200 flex flex-col items-center gap-4">
+              <div class="w-full flex flex-wrap items-center justify-between gap-2">
+                <span class="text-sm font-black text-amber-900">請在下方十字格寫出「<span class="text-orange-600">${item.targetZhuyin}</span>」字：</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-gray-500">筆畫：</span>
+                  <button data-pen-btn="10" onclick="setPenWidth(10)" class="px-2.5 py-1 rounded-lg text-xs font-black border ${state.penWidth === 10 ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-600 border-gray-300'}">細</button>
+                  <button data-pen-btn="16" onclick="setPenWidth(16)" class="px-2.5 py-1 rounded-lg text-xs font-black border ${state.penWidth === 16 ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-600 border-gray-300'}">標準</button>
+                  <button data-pen-btn="24" onclick="setPenWidth(24)" class="px-2.5 py-1 rounded-lg text-xs font-black border ${state.penWidth === 24 ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-600 border-gray-300'}">粗</button>
+                </div>
+              </div>
+
+              <!-- 放大十字格手寫畫布（560x560 高解析度） -->
+              <div class="handwriting-wrap cross-grid cross-grid-target rounded-2xl overflow-hidden shadow-inner" style="width: 270px; height: 270px;">
+                <canvas id="handwriting-canvas" width="560" height="560" style="width: 270px; height: 270px;"></canvas>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button onclick="undoStroke()" class="btn-3d px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm">↩️ 復原一筆</button>
+                <button onclick="clearCanvas()" class="btn-3d px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm">🗑️ 清除重寫</button>
+                <button id="btn-submit-hw" onclick="submitHandwriting()" class="btn-3d px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-base shadow-md">✅ 交卷批改</button>
+              </div>
+
+              <div id="s2-feedback" class="hidden w-full rounded-2xl p-4 text-center"></div>
+            </div>
+          ` : `
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-200 flex flex-col items-center gap-4">
+              <label for="s2-kb-input" class="text-sm font-black text-amber-900">請輸入或用平板手寫鍵盤寫出「<span class="text-orange-600">${item.targetZhuyin}</span>」字：</label>
+              <input id="s2-kb-input" type="text" maxlength="2" autocomplete="off"
+                oninput="syncKeyboardPreview(this.value)"
+                onkeydown="if(event.key==='Enter') submitKeyboardAnswer()"
+                placeholder="輸入 1 個國字"
+                class="font-kai text-center text-4xl font-bold w-32 h-20 rounded-2xl border-3 border-orange-400 bg-orange-50/40 focus:outline-none focus:ring-4 focus:ring-orange-200" />
+              <button onclick="submitKeyboardAnswer()" class="btn-3d px-7 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-base shadow-md">
+                ✅ 交卷批改
+              </button>
+              <div id="s2-feedback" class="hidden w-full rounded-2xl p-4 text-center"></div>
+            </div>
+          `}
+        </div>
+      `;
+
+      if (state.stage2Mode === 'handwrite') {
+        initHandwritingCanvas();
+      } else {
+        const inp = document.getElementById('s2-kb-input');
+        if (inp) inp.focus();
+      }
+    }
+
+    function syncKeyboardPreview(val) {
+      const txt = document.getElementById('target-preview-text');
+      if (txt) {
+        const ch = (val || '').trim().slice(0, 1);
+        txt.textContent = ch || '？';
+        txt.className = ch
+          ? 'font-kai text-4xl sm:text-5xl font-bold text-orange-700 relative z-10'
+          : 'font-kai text-3xl sm:text-4xl font-bold text-orange-400 relative z-10';
+      }
+    }
+
+    function initHandwritingCanvas() {
+      const canvas = document.getElementById('handwriting-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      // 阻止平板捲動與縮放
+      const blockTouch = (e) => { e.preventDefault(); };
+      canvas.addEventListener('touchstart', blockTouch, { passive: false });
+      canvas.addEventListener('touchmove', blockTouch, { passive: false });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (s2.drawing || s2.isGrading || s2.locked) return;
+        s2.drawing = true;
+        s2.activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        const pos = getPos(e);
+        s2.currentStroke = { width: state.penWidth, points: [pos] };
+        s2.strokes.push(s2.currentStroke);
+        redrawCanvas();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!s2.drawing || e.pointerId !== s2.activePointerId) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        const pts = s2.currentStroke.points;
+        const last = pts[pts.length - 1];
+        if (!last || Math.hypot(pos.x - last.x, pos.y - last.y) >= 2.5) {
+          pts.push(pos);
+          redrawCanvas();
+        }
+      });
+
+      const endStroke = (e) => {
+        if (!s2.drawing || e.pointerId !== s2.activePointerId) return;
+        s2.drawing = false;
+        s2.currentStroke = null;
+        s2.activePointerId = null;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        syncCanvasThumbnail();
+      };
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+    }
+
+    function redrawCanvas() {
+      const canvas = document.getElementById('handwriting-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const stroke of s2.strokes) {
+        const pts = stroke.points;
+        if (!pts.length) continue;
+        ctx.strokeStyle = '#1E293B';
+        ctx.fillStyle = '#1E293B';
+        ctx.lineWidth = stroke.width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(pts[0].x, pts[0].y, stroke.width / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const midX = (pts[i].x + pts[i + 1].x) / 2;
+            const midY = (pts[i].y + pts[i + 1].y) / 2;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x, last.y);
+          ctx.stroke();
+        }
+      }
+      syncCanvasThumbnail();
+    }
+
+    function syncCanvasThumbnail() {
+      const canvas = document.getElementById('handwriting-canvas');
+      const img = document.getElementById('target-preview-img');
+      const txt = document.getElementById('target-preview-text');
+      if (!canvas || !img || !txt) return;
+      if (s2.strokes.length === 0) {
+        img.classList.add('hidden');
+        txt.classList.remove('hidden');
+      } else {
+        img.src = canvas.toDataURL('image/png');
+        img.classList.remove('hidden');
+        txt.classList.add('hidden');
+      }
+    }
+
+    function undoStroke() {
+      if (s2.strokes.length === 0 || s2.isGrading || s2.locked) return;
+      SoundFX.click();
+      s2.strokes.pop();
+      redrawCanvas();
+    }
+
+    function clearCanvas() {
+      if (s2.isGrading || s2.locked) return;
+      SoundFX.click();
+      s2.strokes = [];
+      redrawCanvas();
+    }
+
+    function submitKeyboardAnswer() {
+      if (s2.locked) return;
+      const inp = document.getElementById('s2-kb-input');
+      const val = (inp ? inp.value : '').trim();
+      if (!val) {
+        showToast('請先輸入生字再交卷喔！');
+        return;
+      }
+      const item = s2.list[s2.idx];
+      const isCorrect = val === item.targetChar;
+      const fb = document.getElementById('s2-feedback');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        s2.locked = true;
+        SoundFX.correct();
+        fb.className = 'w-full rounded-2xl p-4 text-center bg-emerald-100 text-emerald-800 border border-emerald-300 font-black animate-pop';
+        fb.innerHTML = `🎉 寫對了！正是「<span class="font-kai text-2xl">${item.targetChar}</span>」（${item.idiom}）！`;
+        state.transitionTimer = setTimeout(() => {
+          s2.idx++;
+          renderStage2();
+        }, 850);
+      } else {
+        SoundFX.wrong();
+        if (!s2.hasAnsweredCurrent) {
+          s2.wrongCount++;
+          s2.wrongIds.add(item.id);
+          s2.hasAnsweredCurrent = true;
+        }
+        fb.className = 'w-full rounded-2xl p-4 text-center bg-rose-50 text-rose-800 border border-rose-300 font-bold animate-pop';
+        fb.innerHTML = `
+          <div>❌ 寫錯囉！正確生字是：</div>
+          <div class="inline-flex items-center justify-center cross-grid w-16 h-16 rounded-xl my-2">
+            <span class="font-kai text-4xl font-bold text-rose-700 relative z-10">${item.targetChar}</span>
+          </div>
+          <div class="text-xs text-gray-600">請看清楚筆畫，重新輸入一次正確的字！</div>
+        `;
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+          syncKeyboardPreview('');
+        }
+      }
+    }
+
+    // 將手寫畫布輸出為「白底黑字」高對比 PNG（Base64），大幅提升 AI 辨識準確率
+    function exportWhiteBgBase64() {
+      const src = document.getElementById('handwriting-canvas');
+      if (!src) return '';
+      const off = document.createElement('canvas');
+      off.width = src.width;
+      off.height = src.height;
+      const ctx = off.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, off.width, off.height);
+      ctx.drawImage(src, 0, 0);
+      return off.toDataURL('image/png').split(',')[1] || '';
+    }
+
+    // 呼叫 Gemini 視覺模型進行手寫生字辨識與批改（含指數退避重試）
+    async function gradeHandwritingWithAI(base64Png, item) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const promptText = `你是一位嚴謹又親切的台灣國小六年級國語老師。這張圖片是學生在平板十字格上用手指手寫的一個「繁體中文」生字。
+本題考的成語是「${item.idiom}」，空格處應填入的正確生字是「${item.targetChar}」（注音：${item.targetZhuyin}）。
+
+請依序完成以下批改：
+1. 先客觀辨識圖片中學生實際寫出的繁體中文字為何（recognizedChar，只填 1 個中文字；若為亂畫、空白或完全無法辨識則填「無法辨識」）。
+2. 判定學生是否寫對目標生字「${item.targetChar}」（isCorrect）：
+   - 必須是正確的繁體字「${item.targetChar}」才算對。
+   - 若寫成簡體字、同音別字、部首錯誤、明顯缺筆劃或多餘筆劃、或與「${item.targetChar}」不符，皆判定為 false。
+   - 若筆畫結構正確構成「${item.targetChar}」，僅因平板手寫稍微歪斜或比例不夠工整，仍判定為 true。
+3. 給予一句 25 字以內的簡短繁體中文評語（feedback）：寫對就稱讚，寫錯請溫柔指出像哪個字或哪個部首筆畫需要修正。`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType: 'image/png',
+                  data: base64Png
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              recognizedChar: { type: 'STRING' },
+              isCorrect: { type: 'BOOLEAN' },
+              feedback: { type: 'STRING' }
+            },
+            required: ['recognizedChar', 'isCorrect', 'feedback']
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('Empty AI response');
+          }
+          return JSON.parse(rawText);
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+          }
+        }
+      }
+      throw lastError || new Error('AI grading failed');
+    }
+
+    // 手寫交卷：交由系統 AI 自動辨識與批改
+    async function submitHandwriting() {
+      if (s2.isGrading || s2.locked) return;
+      if (s2.strokes.length === 0) {
+        showToast('請先在十字格內寫字再交卷喔！');
+        return;
+      }
+
+      const item = s2.list[s2.idx];
+      const btn = document.getElementById('btn-submit-hw');
+      const fb = document.getElementById('s2-feedback');
+
+      s2.isGrading = true;
+      SoundFX.click();
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ 系統批改中...';
+        btn.classList.add('opacity-70', 'cursor-wait');
+      }
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = 'w-full rounded-2xl p-4 text-center bg-amber-50 text-amber-800 border border-amber-200 font-bold animate-pulse';
+        fb.innerHTML = '🤖 AI 老師正在仔細批改你的生字筆畫，請稍候...';
+      }
+
+      try {
+        const base64Png = exportWhiteBgBase64();
+        const verdict = await gradeHandwritingWithAI(base64Png, item);
+
+        // 若畫面已切換離開第二關則中止
+        if (state.currentView !== 'stage2' || s2.list[s2.idx]?.id !== item.id) return;
+
+        const recognized = (verdict.recognizedChar || '無法辨識').trim();
+        const isCorrect = Boolean(verdict.isCorrect) && (recognized === item.targetChar);
+        const comment = verdict.feedback || (isCorrect ? '字形結構正確，寫得很棒！' : '筆畫或部首不太正確，請再對照看看喔！');
+
+        if (isCorrect) {
+          s2.locked = true;
+          SoundFX.correct();
+          fb.className = 'w-full rounded-2xl p-4 text-center bg-emerald-100 text-emerald-800 border-2 border-emerald-400 font-black animate-pop';
+          fb.innerHTML = `
+            <div class="text-lg">🎉 系統批改通過！你寫對了「<span class="font-kai text-2xl">${item.targetChar}</span>」（${item.idiom}）！</div>
+            <div class="text-sm font-bold text-emerald-700 mt-1">💬 老師評語：${comment}</div>
+          `;
+          state.transitionTimer = setTimeout(() => {
+            s2.idx++;
+            renderStage2();
+          }, 1100);
+        } else {
+          SoundFX.wrong();
+          if (!s2.hasAnsweredCurrent) {
+            s2.wrongCount++;
+            s2.wrongIds.add(item.id);
+            s2.hasAnsweredCurrent = true;
+          }
+          fb.className = 'w-full rounded-2xl p-5 text-center bg-rose-50 text-rose-800 border-2 border-rose-300 space-y-2.5 animate-pop';
+          fb.innerHTML = `
+            <div class="font-black text-base">❌ 系統批改未通過（辨識為：<span class="font-kai text-xl">${recognized}</span>）</div>
+            <div class="text-sm font-bold text-rose-700">💬 老師評語：${comment}</div>
+            <div class="flex flex-col items-center pt-1">
+              <span class="text-xs font-bold text-gray-500 mb-1">正確生字對照</span>
+              <div class="cross-grid w-16 h-16 rounded-xl flex items-center justify-center bg-white">
+                <span class="font-kai text-4xl font-bold text-rose-700 relative z-10">${item.targetChar}</span>
+              </div>
+            </div>
+            <div class="text-xs text-gray-600 font-bold">請按「清除重寫」，看清楚筆畫再寫一次並重新交卷！</div>
+          `;
+        }
+      } catch (err) {
+        if (state.currentView !== 'stage2') return;
+        fb.className = 'w-full rounded-2xl p-4 text-center bg-amber-50 text-amber-900 border-2 border-amber-300 space-y-2 animate-pop';
+        fb.innerHTML = `
+          <div class="font-black">⚠️ 系統連線批改暫時逾時，請再試一次或改用鍵盤輸入！</div>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button onclick="submitHandwriting()" class="btn-3d px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm">🔄 重新送出批改</button>
+            <button onclick="switchStage2Mode('keyboard')" class="btn-3d px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm">⌨️ 切換鍵盤輸入</button>
+          </div>
+        `;
+      } finally {
+        s2.isGrading = false;
+        if (btn && !s2.locked) {
+          btn.disabled = false;
+          btn.innerHTML = '✅ 交卷批改';
+          btn.classList.remove('opacity-70', 'cursor-wait');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. 第三關：情境實戰題（排除句中已出現的干擾成語）
+    // =========================================================================
+    let s3 = { list: [], idx: 0, wrongCount: 0, wrongIds: new Set(), locked: false, currentOptions: [], hasWrongThisQ: false };
+
+    function startStage3() {
+      clearTimers();
+      s3 = {
+        list: secureShuffle(getActiveIdioms()),
+        idx: 0,
+        wrongCount: 0,
+        wrongIds: new Set(),
+        locked: false,
+        currentOptions: [],
+        hasWrongThisQ: false
+      };
+      state.currentView = 'stage3';
+      document.getElementById('btn-home').classList.remove('hidden');
+      SoundFX.stageStart();
+      SoundFX.startBgm('quiz');
+      renderStage3();
+    }
+
+    function renderStage3() {
+      if (s3.idx >= s3.list.length) {
+        const stars = s3.wrongCount === 0 ? 3 : (s3.wrongCount <= 2 ? 2 : 1);
+        recordStageStars(3, stars);
+        renderStageComplete(3, '第三關：情境實戰題', stars, s3.wrongCount, Array.from(s3.wrongIds));
+        return;
+      }
+
+      s3.locked = false;
+      s3.hasWrongThisQ = false;
+      const item = s3.list[s3.idx];
+      // 排除與題目相同或已出現在例句文字中的干擾成語
+      const validDistractors = IDIOMS.filter(x => x.id !== item.id && !item.example.includes(x.idiom));
+      const distractors = secureShuffle(validDistractors).slice(0, 3);
+      s3.currentOptions = secureShuffle([item, ...distractors]);
+
+      const pct = Math.round((s3.idx / s3.list.length) * 100);
+      const formattedSentence = item.example.replace('＿＿＿＿', '<span id="s3-blank" class="inline-block px-3 py-0.5 mx-1 rounded-lg bg-sky-100 border-b-4 border-sky-500 text-sky-800 font-black">（　　　　）</span>');
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-200">
+            <div class="flex justify-between text-xs font-bold text-gray-600 mb-1.5">
+              <span>💬 第三關：情境實戰題</span>
+              <span>第 ${s3.idx + 1} / ${s3.list.length} 題（失誤 ${s3.wrongCount} 次）</span>
+            </div>
+            <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden">
+              <div class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-sky-200">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-black mb-3">
+              情境造句填空
+            </span>
+            <p class="text-xl sm:text-2xl font-bold text-gray-800 leading-loose">
+              ${formattedSentence}
+            </p>
+            <div id="s3-hint" class="hidden mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold">
+              💡 提示：空格需要填入意思是「${item.quizMeaning}」的成語喔！
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${s3.currentOptions.map((opt, idx) => `
+              <button id="s3-opt-${idx}" onclick="answerStage3(${idx})" class="btn-3d bg-white hover:bg-sky-50 border-2 border-gray-200 hover:border-sky-400 rounded-2xl p-4 shadow-sm font-kai text-2xl sm:text-3xl font-bold text-gray-800 tracking-widest">
+                ${opt.idiom}
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="s3-feedback" class="hidden rounded-2xl p-4 font-black text-center"></div>
+        </div>
+      `;
+    }
+
+    function answerStage3(optIdx) {
+      if (s3.locked) return;
+      const item = s3.list[s3.idx];
+      const chosen = s3.currentOptions[optIdx];
+      const btn = document.getElementById(`s3-opt-${optIdx}`);
+      const fb = document.getElementById('s3-feedback');
+
+      if (chosen.id === item.id) {
+        s3.locked = true;
+        SoundFX.correct();
+        btn.classList.remove('border-gray-200', 'bg-white');
+        btn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-900');
+        const blank = document.getElementById('s3-blank');
+        if (blank) {
+          blank.textContent = item.idiom;
+          blank.className = 'inline-block px-3 py-0.5 mx-1 rounded-lg bg-emerald-100 border-b-4 border-emerald-500 text-emerald-800 font-black';
+        }
+        fb.className = 'rounded-2xl p-4 font-black text-center bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop';
+        fb.textContent = '🎉 完全正確！語感超棒！';
+        state.transitionTimer = setTimeout(() => {
+          s3.idx++;
+          renderStage3();
+        }, 850);
+      } else {
+        SoundFX.wrong();
+        if (!s3.hasWrongThisQ) {
+          s3.wrongCount++;
+          s3.wrongIds.add(item.id);
+          s3.hasWrongThisQ = true;
+        }
+        btn.disabled = true;
+        btn.classList.remove('border-gray-200', 'bg-white');
+        btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-400', 'line-through', 'animate-shake');
+        const hint = document.getElementById('s3-hint');
+        if (hint) hint.classList.remove('hidden');
+        fb.className = 'rounded-2xl p-3 font-bold text-center bg-rose-50 text-rose-700 border border-rose-200';
+        fb.textContent = '❌ 這個成語不太合適，看看上方的黃色提示再選一次！';
+      }
+    }
+
+    // =========================================================================
+    // 7. 第四關：魔王關（限時 20 秒、連擊暴擊、通關證書與紅字急救箱）
+    // =========================================================================
+    let boss = {
+      questions: [], qIdx: 0, hp: 100, maxHp: 100, hearts: 3,
+      combo: 0, wrongCount: 0, wrongIds: new Set(),
+      timeLeft: 20, locked: false, currentOptions: [], startTime: 0
+    };
+
+    function startStage4() {
+      clearTimers();
+      const pool = secureShuffle(getActiveIdioms());
+      const questions = pool.map((item, idx) => {
+        const types = ['meaning', 'context', 'char'];
+        const type = types[idx % types.length];
+        return { item, type };
+      });
+
+      boss = {
+        questions,
+        qIdx: 0,
+        hp: questions.length * 20,
+        maxHp: questions.length * 20,
+        hearts: 3,
+        combo: 0,
+        wrongCount: 0,
+        wrongIds: new Set(),
+        timeLeft: 20,
+        locked: false,
+        currentOptions: [],
+        startTime: Date.now()
+      };
+      state.currentView = 'stage4';
+      document.getElementById('btn-home').classList.remove('hidden');
+      SoundFX.stageStart();
+      SoundFX.startBgm('boss');
+      renderStage4();
+    }
+
+    function renderStage4() {
+      clearTimers();
+      if (boss.hearts <= 0) {
+        renderBossDefeat();
+        return;
+      }
+      if (boss.qIdx >= boss.questions.length || boss.hp <= 0) {
+        const stars = boss.wrongCount === 0 ? 3 : (boss.wrongCount <= 2 ? 2 : 1);
+        recordStageStars(4, stars);
+        const elapsedSec = Math.max(1, Math.round((Date.now() - boss.startTime) / 1000));
+        renderStageComplete(4, '第四關：成語大魔王挑戰', stars, boss.wrongCount, Array.from(boss.wrongIds), elapsedSec);
+        return;
+      }
+
+      boss.locked = false;
+      boss.timeLeft = 20;
+      const q = boss.questions[boss.qIdx];
+      const item = q.item;
+
+      // 產生 4 個選項
+      let promptHtml = '';
+      if (q.type === 'meaning') {
+        const dist = secureShuffle(IDIOMS.filter(x => x.id !== item.id)).slice(0, 3);
+        boss.currentOptions = secureShuffle([item, ...dist]).map(o => ({ id: o.id, text: o.quizMeaning, isCorrect: o.id === item.id }));
+        promptHtml = `
+          <div class="text-xs font-black text-indigo-600 mb-1">📖 意思辨析題</div>
+          <div class="font-kai text-4xl font-black text-gray-900 tracking-widest my-1">${item.idiom}</div>
+          <div class="text-sm text-gray-500">選出最正確的白話意思！</div>
+        `;
+      } else if (q.type === 'context') {
+        const dist = secureShuffle(IDIOMS.filter(x => x.id !== item.id && !item.example.includes(x.idiom))).slice(0, 3);
+        boss.currentOptions = secureShuffle([item, ...dist]).map(o => ({ id: o.id, text: o.idiom, isCorrect: o.id === item.id, isKai: true }));
+        promptHtml = `
+          <div class="text-xs font-black text-sky-600 mb-1">💬 情境實戰題</div>
+          <div class="text-lg sm:text-xl font-bold text-gray-800 leading-relaxed">${item.example.replace('＿＿＿＿', '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-black">（　　）</span>')}</div>
+        `;
+      } else {
+        // 本課生字快選題
+        const allChars = Array.from(new Set(IDIOMS.map(x => x.targetChar).filter(c => c !== item.targetChar)));
+        const distChars = secureShuffle(allChars).slice(0, 3);
+        boss.currentOptions = secureShuffle([
+          { text: item.targetChar, isCorrect: true, isKai: true },
+          ...distChars.map(c => ({ text: c, isCorrect: false, isKai: true }))
+        ]);
+        const masked = Array.from(item.idiom).map((ch, idx) => idx === item.targetIdx
+          ? `<span class="inline-flex items-center justify-center w-11 h-11 rounded-lg border-2 border-orange-500 bg-orange-50 text-orange-500 mx-0.5">？</span>`
+          : `<span class="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-amber-300 bg-amber-50/50 mx-0.5">${ch}</span>`
+        ).join('');
+        promptHtml = `
+          <div class="text-xs font-black text-amber-600 mb-2">✍️ 生字快選題（注音：${item.targetZhuyin}）</div>
+          <div class="font-kai text-3xl font-bold text-gray-900 flex items-center justify-center">${masked}</div>
+          <div class="text-xs text-gray-500 mt-2">意思：${item.quizMeaning}</div>
+        `;
+      }
+
+      const hpPct = Math.max(0, Math.round((boss.hp / boss.maxHp) * 100));
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-4 animate-pop">
+          <!-- 魔王血條與玩家愛心 -->
+          <div class="bg-gradient-to-r from-indigo-900 via-purple-900 to-indigo-900 text-white rounded-3xl p-5 shadow-lg border-2 border-purple-400 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div id="boss-avatar" class="text-5xl animate-boss-float select-none">👾</div>
+                <div>
+                  <div class="font-black text-lg flex items-center gap-2">
+                    <span>成語大魔王</span>
+                    ${boss.combo >= 2 ? `<span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 text-xs font-black">🔥 ${boss.combo} 連擊!</span>` : ''}
+                  </div>
+                  <div class="w-40 sm:w-56 h-3.5 bg-white/20 rounded-full overflow-hidden mt-1.5">
+                    <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all duration-300" style="width:${hpPct}%"></div>
+                  </div>
+                  <div class="text-xs text-purple-200 mt-1">HP ${boss.hp} / ${boss.maxHp}（第 ${boss.qIdx + 1}/${boss.questions.length} 題）</div>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <div class="text-xl tracking-widest">${'❤️'.repeat(boss.hearts)}${'🖤'.repeat(3 - boss.hearts)}</div>
+                <div id="boss-timer" class="mt-1 inline-block px-3 py-1 rounded-xl bg-white/15 font-black text-base text-amber-300">
+                  ⏱️ 20s
+                </div>
+              </div>
+            </div>
+            <div id="damage-pop" class="pointer-events-none absolute top-4 left-24 font-black text-2xl text-amber-300 hidden"></div>
+          </div>
+
+          <!-- 題目區 -->
+          <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-indigo-200 text-center">
+            ${promptHtml}
+          </div>
+
+          <!-- 選項區 -->
+          <div class="grid grid-cols-1 ${q.type === 'meaning' ? '' : 'sm:grid-cols-2'} gap-3">
+            ${boss.currentOptions.map((opt, idx) => `
+              <button id="boss-opt-${idx}" onclick="checkBossAnswer(${idx})" class="btn-3d bg-white hover:bg-indigo-50 border-2 border-gray-200 hover:border-indigo-400 rounded-2xl p-4 shadow-sm font-bold text-gray-800 ${opt.isKai ? 'font-kai text-2xl sm:text-3xl tracking-widest' : 'text-left text-base sm:text-lg'}">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      state.bossTimer = setInterval(() => {
+        boss.timeLeft--;
+        const timerEl = document.getElementById('boss-timer');
+        if (timerEl) {
+          timerEl.textContent = `⏱️ ${boss.timeLeft}s`;
+          if (boss.timeLeft <= 5) timerEl.classList.add('text-rose-400', 'animate-pulse');
+        }
+        if (boss.timeLeft > 0 && boss.timeLeft <= 5) {
+          SoundFX.tick(true);
+        } else if (boss.timeLeft > 5 && boss.timeLeft <= 8) {
+          SoundFX.tick(false);
+        }
+        if (boss.timeLeft <= 0) {
+          clearTimers();
+          handleBossWrong(-1, true);
+        }
+      }, 1000);
+    }
+
+    function checkBossAnswer(optIdx) {
+      if (boss.locked) return;
+      boss.locked = true;
+      clearTimers();
+
+      const opt = boss.currentOptions[optIdx];
+      const btn = document.getElementById(`boss-opt-${optIdx}`);
+
+      if (opt && opt.isCorrect) {
+        boss.combo++;
+        const isCrit = boss.combo >= 2;
+        const dmg = isCrit ? 30 : 20;
+        boss.hp = Math.max(0, boss.hp - dmg);
+
+        SoundFX.bossAttack(isCrit);
+        if (btn) {
+          btn.classList.remove('border-gray-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-100');
+        }
+        const avatar = document.getElementById('boss-avatar');
+        if (avatar) avatar.classList.add('animate-shake');
+        const pop = document.getElementById('damage-pop');
+        if (pop) {
+          pop.textContent = isCrit ? `💥 暴擊 -${dmg}!` : `⚡ -${dmg}`;
+          pop.classList.remove('hidden');
+          pop.classList.add('animate-damage');
+        }
+        state.transitionTimer = setTimeout(() => {
+          boss.qIdx++;
+          renderStage4();
+        }, 700);
+      } else {
+        handleBossWrong(optIdx, false);
+      }
+    }
+
+    function handleBossWrong(optIdx, isTimeout) {
+      boss.locked = true;
+      SoundFX.wrong();
+      boss.combo = 0;
+      boss.hearts = Math.max(0, boss.hearts - 1);
+      boss.wrongCount++;
+      boss.wrongIds.add(boss.questions[boss.qIdx].item.id);
+
+      if (optIdx >= 0) {
+        const btn = document.getElementById(`boss-opt-${optIdx}`);
+        if (btn) {
+          btn.classList.remove('border-gray-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-100', 'animate-shake');
+        }
+      }
+      const correctIdx = boss.currentOptions.findIndex(o => o.isCorrect);
+      const correctBtn = document.getElementById(`boss-opt-${correctIdx}`);
+      if (correctBtn) {
+        correctBtn.classList.remove('border-gray-200', 'bg-white');
+        correctBtn.classList.add('border-emerald-500', 'bg-emerald-100');
+      }
+
+      showToast(isTimeout ? '⏰ 時間到！魔王反擊扣 1 顆心！' : '❌ 答錯了！魔王反擊扣 1 顆心！');
+      state.transitionTimer = setTimeout(() => {
+        boss.qIdx++;
+        renderStage4();
+      }, 1100);
+    }
+
+    function renderBossDefeat() {
+      SoundFX.stopBgm();
+      SoundFX.defeat();
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-xl mx-auto bg-white rounded-3xl p-8 shadow-lg border-2 border-rose-200 text-center space-y-5 animate-pop">
+          <div class="text-6xl">😵</div>
+          <h2 class="text-2xl font-black text-rose-700">愛心歸零，挑戰失敗！</h2>
+          <p class="text-gray-600 font-medium">別氣餒，先看看錯題再回來打倒成語大魔王吧！</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="startStage4()" class="btn-3d px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black shadow">🔄 再次挑戰魔王</button>
+            <button onclick="goHome()" class="btn-3d px-6 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold">🏠 返回主選單</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 過關結算畫面（含通關證書、紅字急救箱、與每課滿星抽卡引導）
+    function renderStageComplete(stageNum, stageTitle, stars, wrongCount, wrongIds, elapsedSec = null) {
+      SoundFX.stopBgm();
+      SoundFX.victory();
+      const wrongIdioms = wrongIds.map(id => IDIOMS.find(x => x.id === id)).filter(Boolean);
+      const unlockableLessons = state.selectedLessons.filter(lid => isLessonAllThreeStars(lid) && !state.drawnLessons[lid]);
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-5 animate-pop">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 ${stars === 3 ? 'border-amber-400' : 'border-indigo-200'} text-center space-y-4">
+            <div class="text-5xl">${stars === 3 ? '🏆' : '🎉'}</div>
+            <div class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">${stageTitle}</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-gray-800">
+              ${stars === 3 ? '完美全對！獲得三顆星！' : '恭喜完成挑戰！'}
+            </h2>
+            <div class="text-4xl tracking-widest">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+            <p class="text-sm text-gray-600 font-medium">
+              本關失誤次數：<strong class="${wrongCount === 0 ? 'text-emerald-600' : 'text-rose-600'}">${wrongCount} 次</strong>
+              ${elapsedSec ? ` ｜ 花費時間：<strong class="text-indigo-600">${elapsedSec} 秒</strong>` : ''}
+            </p>
+            ${stars < 3 ? `<p class="text-xs text-amber-700 font-bold bg-amber-50 rounded-xl py-2 px-3 inline-block">💡 做到「0 失誤全對」就能拿到 3 顆星，集滿該課四關三星即可抽獎卡！</p>` : ''}
+
+            ${unlockableLessons.length > 0 ? `
+              <div class="pt-2">
+                <button onclick="openGacha(${unlockableLessons[0]})" class="btn-3d px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-base shadow-lg animate-bounce">
+                  🎁 第 ${unlockableLessons[0]} 課四關滿星達標！點我抽獎卡
+                </button>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="${['', 'startStage1()', 'startStage2()', 'startStage3()', 'startStage4()'][stageNum]}" class="btn-3d px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-sm">
+                🔄 再玩一次本關
+              </button>
+              ${stageNum < 4 ? `
+                <button onclick="${['', '', 'startStage2()', 'startStage3()', 'startStage4()'][stageNum + 1]}" class="btn-3d px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow">
+                  ➡️ 前往第 ${stageNum + 1} 關
+                </button>
+              ` : ''}
+              <button onclick="goHome()" class="btn-3d px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow">
+                🏠 返回主選單
+              </button>
+            </div>
+          </div>
+
+          ${wrongIdioms.length > 0 ? `
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-rose-200">
+              <h3 class="text-lg font-black text-rose-700 mb-3 flex items-center gap-2">
+                <span>🚑</span> 紅字急救箱（本關答錯成語複習）
+              </h3>
+              <div class="space-y-2.5">
+                ${wrongIdioms.map(w => `
+                  <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                    <div class="font-kai text-xl font-black text-rose-900">${w.idiom} <span class="text-xs font-sans font-bold text-rose-600">（生字：${w.targetChar} ${w.targetZhuyin}）</span></div>
+                    <div class="text-sm text-gray-700 mt-1">${w.meaning}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 每課滿星抽卡系統（隨機獎卡種類與張數，隱藏上限設定）
+    // =========================================================================
+    let gacha = {
+      lessonId: null,
+      deck: [],
+      pickedIdx: null
+    };
+
+    // 計算目前已累計獲得的各類獎卡總張數
+    function getOwnedRarityTotals() {
+      const totals = { SSR: 0, SR: 0, R: 0 };
+      state.collectedCards.forEach(entry => {
+        const card = CARD_POOL.find(c => c.id === entry.cardId);
+        const rarity = entry.rarity || (card ? card.rarity : null);
+        const qty = Number(entry.qty) || 1;
+        if (rarity && totals[rarity] !== undefined) {
+          totals[rarity] += qty;
+        }
+      });
+      return totals;
+    }
+
+    function openGacha(lessonId) {
+      if (!isLessonAllThreeStars(lessonId)) {
+        showToast('⭐ 該課四關皆需「全對達三顆星」才能抽卡喔！');
+        return;
+      }
+      if (state.drawnLessons[lessonId]) {
+        showToast('🃏 這一課已經抽過卡囉，帶你去卡冊看看！');
+        openCardAlbum();
+        return;
+      }
+
+      // 產生 6 張神秘獎卡：每張卡的種類與獲得張數皆隨機產生，並遵循各類內部上限
+      const deckSize = 6;
+      const typeCounts = { SSR: 0, SR: 0, R: 0 };
+      const rawDeck = [];
+
+      for (let i = 0; i < deckSize; i++) {
+        // 隨機決定獎卡種類（大獎卡 / 中獎卡 / 小獎卡），同時不超過內部上限
+        let rarity;
+        const roll = secureRandomInt(100);
+        if (roll < 22 && typeCounts.SSR < RARITY_LIMITS.SSR) {
+          rarity = 'SSR';
+        } else if (roll < 58 && typeCounts.SR < RARITY_LIMITS.SR) {
+          rarity = 'SR';
+        } else if (typeCounts.R < RARITY_LIMITS.R) {
+          rarity = 'R';
+        } else if (typeCounts.SR < RARITY_LIMITS.SR) {
+          rarity = 'SR';
+        } else {
+          rarity = 'SSR';
+        }
+        typeCounts[rarity]++;
+
+        // 從該稀有度中隨機挑一張造型卡，並隨機給定獲得張數（1 ~ 該類上限）
+        const candidates = CARD_POOL.filter(c => c.rarity === rarity);
+        const baseCard = candidates[secureRandomInt(candidates.length)];
+        const qty = secureRandomInt(RARITY_LIMITS[rarity]) + 1;
+
+        rawDeck.push({
+          ...baseCard,
+          qty
+        });
+      }
+
+      // 雙重真隨機洗牌，確保任何位置皆完全隨機
+      gacha = {
+        lessonId,
+        deck: secureShuffle(secureShuffle(rawDeck)),
+        pickedIdx: null
+      };
+
+      SoundFX.stopBgm();
+      state.currentView = 'gacha';
+      document.getElementById('btn-home').classList.remove('hidden');
+      renderGacha();
+    }
+
+    function renderGacha() {
+      const lessonInfo = LESSONS.find(l => l.id === gacha.lessonId);
+      const picked = gacha.pickedIdx !== null;
+      const wonCard = picked ? gacha.deck[gacha.pickedIdx] : null;
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-5 animate-pop">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-amber-300 text-center">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-xs mb-2">
+              🏆 ${lessonInfo ? lessonInfo.title : ''}・四關滿星專屬抽獎
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-gray-800 mb-1.5">
+              ${picked ? `🎉 恭喜抽中【${wonCard.label}】${wonCard.name}！` : `🎁 請從下方 ${gacha.deck.length} 張神秘獎卡中任選 1 張！`}
+            </h2>
+            ${picked ? `
+              <div class="inline-flex items-center gap-2 mt-2 px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-400 text-amber-950 font-black text-base sm:text-lg shadow-sm">
+                <span>🎁 獲得獎卡：</span>
+                <span class="text-orange-700">${wonCard.label} × ${wonCard.qty} 張</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-500 font-medium mt-2">
+                已自動收藏進你的獎卡冊中，下次抽卡將再次隨機洗牌！
+              </p>
+            ` : `
+              <p class="text-sm text-gray-600 font-medium mt-2">
+                每張神秘卡片中藏著隨機的獎卡種類與張數，快憑直覺翻開一張吧！
+              </p>
+            `}
+          </div>
+
+          <!-- 3D 翻轉獎卡牆（僅翻開點選的卡片，其餘保持蓋牌） -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
+            ${gacha.deck.map((card, idx) => {
+              const isChosen = gacha.pickedIdx === idx;
+              const isFlipped = isChosen;
+              const dimClass = picked && !isChosen ? 'opacity-60 scale-95 pointer-events-none' : '';
+              const chosenRing = isChosen ? 'ring-4 ring-orange-500 scale-[1.04]' : '';
+              const ssrClass = isChosen && card.rarity === 'SSR' ? 'ssr-glow' : '';
+
+              return `
+                <div onclick="pickGachaCard(${idx})" class="gacha-card h-56 sm:h-60 transition-all duration-500 ${isFlipped ? 'is-flipped' : (picked ? '' : 'cursor-pointer hover:-translate-y-1.5')} ${dimClass}">
+                  <div class="gacha-card-inner rounded-2xl ${chosenRing} ${ssrClass}">
+                    <!-- 卡背 -->
+                    <div class="gacha-face rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-amber-500 p-2.5 shadow-md border-4 border-amber-300 flex flex-col items-center justify-center text-white select-none">
+                      <div class="w-full h-full rounded-xl border-2 border-dashed border-white/50 flex flex-col items-center justify-center gap-1.5 bg-white/10">
+                        <span class="text-4xl drop-shadow">🎴</span>
+                        <span class="font-black text-base tracking-widest">神秘獎卡</span>
+                        <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-bold">${picked ? '未翻開' : '點我翻牌'}</span>
+                      </div>
+                    </div>
+
+                    <!-- 卡面（明確顯示獎卡種類與獲得張數） -->
+                    <div class="gacha-face gacha-front rounded-2xl bg-gradient-to-b ${card.bg} p-3.5 shadow-md border-4 ${card.border} flex flex-col items-center justify-between text-center select-none">
+                      <div class="w-full flex items-center justify-between gap-1">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${card.badge}">${card.label}</span>
+                        ${isChosen ? `<span class="px-2 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-black">抽中!</span>` : ''}
+                      </div>
+                      <div class="text-5xl drop-shadow-sm">${card.icon}</div>
+                      <div class="w-full space-y-1.5">
+                        <div class="font-black text-base text-gray-900 truncate">${card.name}</div>
+                        <div class="px-2.5 py-1.5 rounded-xl bg-white/95 border-2 border-orange-300 shadow-sm">
+                          <div class="text-sm sm:text-base font-black text-orange-700 leading-tight">
+                            🎁 ${card.label} × ${card.qty} 張
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${picked ? `
+            <div class="flex flex-wrap justify-center gap-3 pt-2 animate-pop">
+              <button onclick="openCardAlbum()" class="btn-3d px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black shadow-md">
+                🃏 查看我的獎卡冊
+              </button>
+              <button onclick="goHome()" class="btn-3d px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black shadow-md">
+                🏠 返回主選單繼續挑戰
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function pickGachaCard(slotIdx) {
+      if (gacha.pickedIdx !== null) return;
+      // 點選當下再次隨機打亂所有獎卡位置，徹底避免學生記住固定位置
+      gacha.deck = secureShuffle(gacha.deck);
+      gacha.pickedIdx = slotIdx;
+      const wonCard = gacha.deck[slotIdx];
+
+      SoundFX.gachaFlip();
+      if (wonCard.rarity === 'SSR') {
+        SoundFX.victory();
+      } else if (wonCard.rarity === 'SR') {
+        SoundFX.crit();
+      } else {
+        SoundFX.correct();
+      }
+
+      // 儲存該課已抽卡紀錄與獲得的獎卡種類、張數
+      try {
+        state.drawnLessons[gacha.lessonId] = wonCard.id;
+        state.collectedCards.push({
+          cardId: wonCard.id,
+          rarity: wonCard.rarity,
+          qty: wonCard.qty,
+          lessonId: gacha.lessonId,
+          date: new Date().toLocaleDateString('zh-TW')
+        });
+        localStorage.setItem('idiom_adv_drawn_lessons', JSON.stringify(state.drawnLessons));
+        localStorage.setItem('idiom_adv_cards', JSON.stringify(state.collectedCards));
+      } catch (_) {}
+
+      updateAlbumBadge();
+      renderGacha();
+    }
+
+    function openCardAlbum() {
+      if (state.bossTimer) {
+        clearInterval(state.bossTimer);
+        state.bossTimer = null;
+      }
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+      SoundFX.stopBgm();
+      state.currentView = 'album';
+      document.getElementById('btn-home').classList.remove('hidden');
+
+      const ownedTotals = getOwnedRarityTotals();
+      const ownedCards = state.collectedCards.map(entry => {
+        const card = CARD_POOL.find(c => c.id === entry.cardId);
+        const lesson = LESSONS.find(l => l.id === entry.lessonId);
+        return card ? {
+          ...card,
+          qty: Number(entry.qty) || 1,
+          lessonShort: lesson ? lesson.short : `第${entry.lessonId}課`,
+          date: entry.date
+        } : null;
+      }).filter(Boolean);
+
+      document.getElementById('app-container').innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-6 animate-pop">
+          <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-black text-gray-800 flex items-center gap-2">
+                <span>🃏</span> 我的成語獎勵卡冊
+              </h2>
+              <p class="text-sm text-gray-500 mt-0.5">已完成 <span class="font-black text-purple-600">${ownedCards.length}</span> / ${LESSONS.length} 課的滿星抽卡</p>
+              <div class="flex flex-wrap gap-2 mt-2 text-xs font-black">
+                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">🌟 大獎卡：${ownedTotals.SSR} 張</span>
+                <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-300">💜 中獎卡：${ownedTotals.SR} 張</span>
+                <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-300">💙 小獎卡：${ownedTotals.R} 張</span>
+              </div>
+            </div>
+            <button onclick="goHome()" class="btn-3d self-start sm:self-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">
+              🏠 返回主選單
+            </button>
+          </div>
+
+          ${ownedCards.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border-2 border-dashed border-purple-200">
+              <div class="text-5xl mb-3">🎁</div>
+              <h3 class="text-lg font-black text-gray-700 mb-1">還沒有收集到獎勵卡喔！</h3>
+              <p class="text-sm text-gray-500 mb-5">只要把任一課的四關全部「全對拿到三顆星」，就能回到主選單抽一張專屬獎卡！</p>
+              <button onclick="goHome()" class="btn-3d px-6 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black shadow">
+                立即去闖關 →
+              </button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
+              ${ownedCards.map(card => `
+                <div class="rounded-3xl bg-gradient-to-b ${card.bg} p-4 shadow-md border-4 ${card.border} flex flex-col items-center justify-between text-center h-64 ${card.rarity === 'SSR' ? 'ssr-glow' : ''}">
+                  <div class="w-full flex items-center justify-between gap-1">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-black ${card.badge}">${card.label}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-white/80 text-gray-700 text-[11px] font-bold">${card.lessonShort}</span>
+                  </div>
+                  <div class="text-5xl drop-shadow-md">${card.icon}</div>
+                  <div class="w-full">
+                    <div class="font-black text-lg text-gray-900">${card.name}</div>
+                    <div class="mt-1 px-2.5 py-1.5 rounded-xl bg-white/95 border-2 border-orange-300 text-sm font-black text-orange-700">
+                      🎁 ${card.label} × ${card.qty} 張
+                    </div>
+                    <div class="text-[10px] text-gray-500 mt-1.5">獲得日期：${card.date}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // 啟動首頁
+    window.onload = () => {
+      updateAlbumBadge();
+      renderHome();
+    };
+  </script>
+</body>
+</html>
